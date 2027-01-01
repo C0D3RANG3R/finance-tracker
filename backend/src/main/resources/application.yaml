@@ -15,3 +15,11 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+
+app:
+  jwt:
+    # Paths are relative to backend/. Key files are never committed
+    private-key: ${JWT_PRIVATE_KEY:file:keys/private.pem}
+    public-key: ${JWT_PUBLIC_KEY:file:keys/public.pem}
+    issuer: finance-tracker
+    access-token-ttl: 15m
