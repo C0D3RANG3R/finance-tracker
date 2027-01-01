@@ -19,6 +19,10 @@ public class CategoryService {
                 .toList();
     }
 
+    public CategoryResponse get(Long userId, Long id) {
+        return CategoryResponse.from(find(userId, id));
+    }
+
     public CategoryResponse create(Long userId, CategoryRequest request) {
         return save(new Category(userId, request.name().strip(), request.kind()));
     }
@@ -30,7 +34,12 @@ public class CategoryService {
     }
 
     public void delete(Long userId, Long id) {
-        categories.delete(find(userId, id));
+        Category found = find(userId, id);
+        try {
+            categories.delete(found);
+        } catch (DataIntegrityViolationException e) {
+            throw CategoryException.inUse();
+        }
     }
 
     private Category find(Long userId, Long id) {

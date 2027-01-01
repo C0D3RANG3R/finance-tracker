@@ -17,4 +17,8 @@ public class CategoryException extends ErrorResponseException {
     static CategoryException duplicate() {
         return new CategoryException(HttpStatus.CONFLICT, "This category already exists");
     }
+
+    static CategoryException inUse() {
+        return new CategoryException(HttpStatus.CONFLICT, "This category has transactions");
+    }
 }

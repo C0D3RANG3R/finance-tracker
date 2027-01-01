@@ -1,5 +1,6 @@
 package com.example.finance.category;
 
+import com.example.finance.common.CurrentUser;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -27,29 +28,25 @@ public class CategoryController {
 
     @GetMapping
     public List<CategoryResponse> list(@AuthenticationPrincipal Jwt jwt) {
-        return service.list(userId(jwt));
+        return service.list(CurrentUser.id(jwt));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CategoryResponse create(@AuthenticationPrincipal Jwt jwt,
                                    @Valid @RequestBody CategoryRequest request) {
-        return service.create(userId(jwt), request);
+        return service.create(CurrentUser.id(jwt), request);
     }
 
     @PutMapping("/{id}")
     public CategoryResponse rename(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
                                    @Valid @RequestBody RenameCategoryRequest request) {
-        return service.rename(userId(jwt), id, request);
+        return service.rename(CurrentUser.id(jwt), id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        service.delete(userId(jwt), id);
-    }
-
-    private static Long userId(Jwt jwt) {
-        return Long.valueOf(jwt.getSubject());
+        service.delete(CurrentUser.id(jwt), id);
     }
 }

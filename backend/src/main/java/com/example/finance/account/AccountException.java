@@ -17,4 +17,8 @@ public class AccountException extends ErrorResponseException {
     static AccountException duplicateName() {
         return new AccountException(HttpStatus.CONFLICT, "You already have an account with this name");
     }
+
+    static AccountException inUse() {
+        return new AccountException(HttpStatus.CONFLICT, "This account has transactions");
+    }
 }

@@ -34,7 +34,12 @@ public class AccountService {
     }
 
     public void delete(Long userId, Long id) {
-        accounts.delete(find(userId, id));
+        Account found = find(userId, id);
+        try {
+            accounts.delete(found);
+        } catch (DataIntegrityViolationException e) {
+            throw AccountException.inUse();
+        }
     }
 
     private Account find(Long userId, Long id) {
