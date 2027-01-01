@@ -1,0 +1,16 @@
+/* Passbook look: green ink on ledger paper */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f5f8f6, #101a16);
+  --ink: light-dark(#14261f, #e4eee9);
+  --accent: light-dark(#1f6f54, #6fcfa8);
+  --rule: light-dark(#c5d5cc, #2d443a);
+  --error: light-dark(#a8261f, #ff9c92);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink);
+  font: 1rem/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 24rem; margin: 0 auto; padding: 3rem 1.25rem; }
+h1 { font-family: Georgia, serif; border-bottom: 3px double var(--rule); padding-bottom: .5rem; }
+a { color: var(--accent); }
+.error { color: var(--error); }
