@@ -5,6 +5,7 @@ import { AuthPage } from './features/auth/auth-page';
 import { Categories } from './features/categories/categories';
 import { Home } from './features/home/home';
 import { Shell } from './features/shell/shell';
+import { Transactions } from './features/transactions/transactions';
 
 export const routes: Routes = [
   { path: 'login', component: AuthPage, data: { mode: 'login' } },
@@ -15,6 +16,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', component: Home },
+      { path: 'transactions', component: Transactions },
       { path: 'accounts', component: Accounts },
       { path: 'categories', component: Categories },
     ],
