@@ -6,6 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 
 @Entity
@@ -19,6 +20,7 @@ public class Budget {
     private Long categoryId;
     private LocalDate month;
     private BigDecimal limitAmount;
+    private Instant alertedAt;
 
     protected Budget() {
     }
@@ -32,6 +34,14 @@ public class Budget {
 
     public void changeLimit(BigDecimal limitAmount) {
         this.limitAmount = limitAmount;
+    }
+
+    public boolean isAlerted() {
+        return alertedAt != null;
+    }
+
+    public void markAlerted(boolean alerted) {
+        this.alertedAt = alerted ? Instant.now() : null;
     }
 
     public Long getId() {

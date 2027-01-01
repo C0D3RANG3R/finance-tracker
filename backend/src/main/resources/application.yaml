@@ -11,12 +11,19 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      properties:
+        "[max.block.ms]": 5000
   jpa:
     open-in-view: false
     hibernate:
       ddl-auto: validate
 
 app:
+  outbox:
+    delay: 2s
   auth:
     refresh-token-ttl: 7d
     cookie-secure: ${COOKIE_SECURE:true}

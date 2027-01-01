@@ -16,7 +16,8 @@ class TransactionServiceTest {
     private final TransactionRepository repository = mock(TransactionRepository.class);
     private final AccountService accounts = mock(AccountService.class);
     private final TransactionService service =
-            new TransactionService(repository, accounts, mock(CategoryService.class));
+            new TransactionService(repository, accounts, mock(CategoryService.class),
+                    mock(org.springframework.context.ApplicationEventPublisher.class));
 
     @Test
     void savesNothingWhenTheAccountIsNotYours() {

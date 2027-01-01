@@ -9,12 +9,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -24,8 +26,11 @@ public class TransactionService {
     private final AccountService accounts;
     private final CategoryService categories;
 
+    private final ApplicationEventPublisher events;
+
     public TransactionService(TransactionRepository transactions, AccountService accounts,
-                              CategoryService categories) {
+                              CategoryService categories, ApplicationEventPublisher events) {
+        this.events = events;
         this.transactions = transactions;
         this.accounts = accounts;
         this.categories = categories;
@@ -54,20 +59,35 @@ public class TransactionService {
         return find(userId, id).toResponse();
     }
 
+    @Transactional
     public TransactionResponse create(Long userId, TransactionRequest request) {
         checkOwnership(userId, request);
-        return transactions.save(new Transaction(userId, request)).toResponse();
+        Transaction saved = transactions.save(new Transaction(userId, request));
+        spendingChanged(userId, saved.toResponse());
+        return saved.toResponse();
     }
 
+    @Transactional
     public TransactionResponse update(Long userId, Long id, TransactionRequest request) {
         Transaction transaction = find(userId, id);
+        TransactionResponse before = transaction.toResponse();
         checkOwnership(userId, request);
         transaction.update(request);
-        return transactions.save(transaction).toResponse();
+        spendingChanged(userId, before);   // it may have left a category or month
+        spendingChanged(userId, transaction.toResponse());
+        return transaction.toResponse();
     }
 
+    @Transactional
     public void delete(Long userId, Long id) {
-        transactions.delete(find(userId, id));
+        Transaction transaction = find(userId, id);
+        transactions.delete(transaction);
+        spendingChanged(userId, transaction.toResponse());
+    }
+
+    // Listeners run now, inside the same database transaction
+    private void spendingChanged(Long userId, TransactionResponse t) {
+        events.publishEvent(new SpendingChanged(userId, t.categoryId(), YearMonth.from(t.txnDate())));
     }
 
     // Both calls throw 404 if the record is not this user's
