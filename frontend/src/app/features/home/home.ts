@@ -1,30 +1,56 @@
 import { httpResource } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { AuthService } from '../../core/auth.service';
-import { Button } from '../../shared/ui/button';
+import { Component, computed, signal } from '@angular/core';
+import { Dashboard, currentMonth, money } from '../../core/budget.service';
+import { ProgressBar } from '../../shared/ui/progress-bar';
 
 @Component({
   selector: 'app-home',
-  imports: [Button],
+  imports: [ProgressBar],
   template: `
-    <main>
-      <h1>Finance tracker</h1>
-      @if (me.hasValue()) {
-        <p>Signed in as {{ me.value().email }}</p>
-      } @else if (me.error()) {
-        <p class="error">Could not load your profile. Reload the page.</p>
+    <main class="wide">
+      <h1>Dashboard</h1>
+      <label>Month <input type="month" [value]="month()" (change)="pick($event)" /></label>
+      @if (summary.error()) {
+        <p class="error" role="alert">Could not load the dashboard.</p>
+      } @else if (summary.hasValue()) {
+        @let d = summary.value();
+        <p>Income {{ money.format(d.totalIncome) }} · Expense {{ money.format(d.totalExpense) }} ·
+          <strong>Net {{ money.format(d.net) }}</strong></p>
+
+        <h2>Spending by category</h2>
+        @for (c of d.expenseByCategory; track c.categoryId) {
+          <p>{{ c.name }}: {{ money.format(c.total) }}</p>
+          <app-progress-bar [value]="c.total" [max]="largest()" [label]="c.name" />
+        } @empty {
+          <p>No spending this month.</p>
+        }
+
+        <h2>Account balances</h2>
+        @for (a of d.accounts; track a.accountId) {
+          <p>{{ a.name }}: {{ money.format(a.balance) }}</p>
+        } @empty {
+          <p>No accounts yet.</p>
+        }
+      } @else {
+        <p>Loading…</p>
       }
-      <button appButton type="button" (click)="logout()">Log out</button>
     </main>
   `,
 })
 export class Home {
-  private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
-  protected readonly me = httpResource<{ email: string }>(() => '/api/v1/me');
+  protected readonly money = money;
+  protected readonly month = signal(currentMonth());
+  protected readonly summary = httpResource<Dashboard>(
+    () => `/api/v1/dashboard?month=${this.month()}`,
+  );
+  protected readonly largest = computed(() =>
+    this.summary.hasValue()
+      ? Math.max(0, ...this.summary.value().expenseByCategory.map((c) => c.total))
+      : 0,
+  );
 
-  protected logout(): void {
-    this.auth.logout().subscribe(() => this.router.navigateByUrl('/login'));
+  protected pick(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    if (value) this.month.set(value);
   }
 }
