@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { EMPTY, Subject, catchError, forkJoin, switchMap } from 'rxjs';
 import { Account, AccountService } from '../../core/account.service';
 import { Category, CategoryService } from '../../core/category.service';
 import {
@@ -110,6 +111,7 @@ export class Transactions {
   protected readonly error = signal('');
   protected readonly formError = signal('');
   private applied = noFilter;
+  private readonly pageRequests = new Subject<number>();
 
   protected readonly columns: Column<Transaction>[] = [
     { label: 'Date', value: (t) => t.txnDate },
@@ -128,6 +130,22 @@ export class Transactions {
   });
 
   constructor() {
+    this.pageRequests
+      .pipe(
+        // switchMap cancels the previous request, so an old page can't overwrite a newer one
+        switchMap((page) =>
+          this.service.list(this.applied, page).pipe(
+            // Inner catchError keeps the outer stream alive after a failure
+            catchError(() => {
+              this.error.set('Could not load transactions.');
+              return EMPTY;
+            }),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((result) => this.result.set(result));
+
     forkJoin([inject(AccountService).list(), inject(CategoryService).list()]).subscribe({
       next: ([accounts, categories]) => {
         this.accounts.set(accounts);
@@ -145,10 +163,7 @@ export class Transactions {
 
   protected load(page: number): void {
     this.error.set('');
-    this.service.list(this.applied, page).subscribe({
-      next: (result) => this.result.set(result),
-      error: () => this.error.set('Could not load transactions.'),
-    });
+    this.pageRequests.next(page);
   }
 
   protected edit(txn: Transaction | null): void {
