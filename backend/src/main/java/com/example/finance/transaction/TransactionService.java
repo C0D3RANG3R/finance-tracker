@@ -46,6 +46,10 @@ public class TransactionService {
                 .collect(Collectors.toMap(CategoryTotal::categoryId, CategoryTotal::total));
     }
 
+    public List<AccountCategoryTotal> totalsUpTo(Long userId, YearMonth month) {
+        return transactions.totalsBefore(userId, month.plusMonths(1).atDay(1));
+    }
+
     public TransactionResponse get(Long userId, Long id) {
         return find(userId, id).toResponse();
     }

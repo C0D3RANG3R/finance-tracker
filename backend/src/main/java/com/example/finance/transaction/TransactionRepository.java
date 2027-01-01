@@ -12,6 +12,15 @@ public interface TransactionRepository
 
     Optional<Transaction> findByIdAndUserId(Long id, Long userId);
 
+    @Query("""
+            select new com.example.finance.transaction.AccountCategoryTotal(
+                t.accountId, t.categoryId, sum(t.amount))
+            from Transaction t
+            where t.userId = :userId and t.txnDate < :end
+            group by t.accountId, t.categoryId
+            """)
+    List<AccountCategoryTotal> totalsBefore(Long userId, LocalDate end);
+
     // One query for all categories, instead of one query per budget
     @Query("""
             select new com.example.finance.transaction.CategoryTotal(t.categoryId, sum(t.amount))
