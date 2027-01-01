@@ -8,6 +8,9 @@ spring:
     url: jdbc:postgresql://localhost:5432/finance
     username: finance
     password: ${DB_PASSWORD}
+  mvc:
+    problemdetails:
+      enabled: true
   jpa:
     open-in-view: false
     hibernate:
