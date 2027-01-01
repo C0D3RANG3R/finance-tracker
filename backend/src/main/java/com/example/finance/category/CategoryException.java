@@ -19,6 +19,6 @@ public class CategoryException extends ErrorResponseException {
     }
 
     static CategoryException inUse() {
-        return new CategoryException(HttpStatus.CONFLICT, "This category has transactions");
+        return new CategoryException(HttpStatus.CONFLICT, "This category is used by transactions or budgets");
     }
 }

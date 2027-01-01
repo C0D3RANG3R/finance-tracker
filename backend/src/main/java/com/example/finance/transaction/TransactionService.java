@@ -3,8 +3,12 @@ package com.example.finance.transaction;
 import com.example.finance.account.AccountService;
 import com.example.finance.category.CategoryService;
 import jakarta.persistence.criteria.Predicate;
+import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -33,6 +37,13 @@ public class TransactionService {
         Page<Transaction> result = transactions.findAll(matching(userId, filter), pageRequest);
         return new PageResponse(result.map(Transaction::toResponse).getContent(),
                 result.getNumber(), result.getSize(), result.getTotalElements());
+    }
+
+    public Map<Long, BigDecimal> totalsByCategory(Long userId, YearMonth month) {
+        return transactions
+                .totalsByCategory(userId, month.atDay(1), month.plusMonths(1).atDay(1))
+                .stream()
+                .collect(Collectors.toMap(CategoryTotal::categoryId, CategoryTotal::total));
     }
 
     public TransactionResponse get(Long userId, Long id) {
