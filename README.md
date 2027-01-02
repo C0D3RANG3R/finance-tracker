@@ -49,7 +49,7 @@ Check the whole alert flow with `.\smoke-test.ps1` (PowerShell).
 AWS-ready, **not deployed**. See [deploy/AWS.md](deploy/AWS.md).
 
 ## Known limits
-- No rate limiting on login, and no email verification
+- Login rate limiting is per email and held in memory; no email verification
 - No database backups or failover
 - One currency (INR), no transfers between accounts
 - Polling for notifications

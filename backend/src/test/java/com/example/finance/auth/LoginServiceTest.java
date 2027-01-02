@@ -21,7 +21,7 @@ class LoginServiceTest {
         when(users.findByEmail("asha@example.com"))
                 .thenReturn(Optional.of(new User("asha@example.com", "hash")));
 
-        assertThatThrownBy(() -> new LoginService(users, encoder).authenticate(request))
+        assertThatThrownBy(() -> new LoginService(users, encoder, new LoginAttemptLimiter()).authenticate(request))
                 .isInstanceOf(InvalidCredentialsException.class);
     }
 
@@ -30,7 +30,7 @@ class LoginServiceTest {
         when(encoder.encode(any())).thenReturn("dummy-hash");
         when(users.findByEmail("asha@example.com")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> new LoginService(users, encoder).authenticate(request))
+        assertThatThrownBy(() -> new LoginService(users, encoder, new LoginAttemptLimiter()).authenticate(request))
                 .isInstanceOf(InvalidCredentialsException.class);
         verify(encoder).matches("wrong-password", "dummy-hash");
     }
