@@ -1,0 +1,45 @@
+# Server settings, layered on compose.yaml:
+# docker compose -f compose.yaml -f compose.prod.yaml --profile app up -d
+services:
+  postgres:
+    restart: unless-stopped
+
+  kafka:
+    restart: unless-stopped
+    environment:
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+
+  backend:
+    image: ${IMAGE_PREFIX:-finance-tracker}/backend:${TAG:-latest}
+    restart: unless-stopped
+    mem_limit: 768m
+    environment:
+      COOKIE_SECURE: "true"
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70
+
+  notifications:
+    image: ${IMAGE_PREFIX:-finance-tracker}/notification-service:${TAG:-latest}
+    restart: unless-stopped
+    mem_limit: 768m
+    environment:
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70
+
+  web:
+    image: ${IMAGE_PREFIX:-finance-tracker}/frontend:${TAG:-latest}
+    restart: unless-stopped
+
+  # Terminates HTTPS. A real domain gets a free certificate automatically
+  caddy:
+    profiles: [app]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to web:80
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddydata:/data
+    depends_on: [web]
+
+volumes:
+  caddydata:
