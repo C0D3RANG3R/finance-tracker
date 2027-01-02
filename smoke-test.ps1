@@ -1,6 +1,7 @@
 # End-to-end check of the running stack, using made-up data
+param([string]$BaseUrl = "http://localhost:8088")
 $ErrorActionPreference = "Stop"
-$api = "http://localhost:8088/api/v1"
+$api = "$BaseUrl/api/v1"
 $user = @{ email = "smoke$(Get-Random)@example.com"; password = "made-up-password" } | ConvertTo-Json
 
 function post($path, $data, $headers = @{}) {
