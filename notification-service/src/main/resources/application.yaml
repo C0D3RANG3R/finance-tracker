@@ -1,0 +1,26 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: notification-service
+  config:
+    import: "optional:file:../.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://localhost:5432/notifications
+    username: finance
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: notification-service
+      # A brand new group starts from the oldest message, so nothing is skipped
+      auto-offset-reset: earliest
+app:
+  jwt:
+    # Public key only: this service can verify tokens but never create them
+    public-key: ${JWT_PUBLIC_KEY:file:../backend/keys/public.pem}
+    issuer: finance-tracker
