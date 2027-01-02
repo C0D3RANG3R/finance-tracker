@@ -21,7 +21,7 @@ describe('AlertBell', () => {
     ]);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('(1)');
+    expect(fixture.nativeElement.querySelector('.badge').textContent.trim()).toBe('1');
     fixture.destroy();
   });
 });

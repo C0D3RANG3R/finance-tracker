@@ -28,7 +28,7 @@ const noFilter: TransactionFilter = { from: '', to: '', accountId: null, categor
     <main class="wide">
       <h1>Transactions</h1>
 
-      <form [formGroup]="filters" (ngSubmit)="apply()">
+      <form class="filters" [formGroup]="filters" (ngSubmit)="apply()">
         <app-input label="From" type="date" formControlName="from" />
         <app-input label="To" type="date" formControlName="to" />
         <label>Account
