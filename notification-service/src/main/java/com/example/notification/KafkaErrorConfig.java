@@ -16,6 +16,13 @@ public class KafkaErrorConfig {
 
     static final String DEAD_LETTERS = "budget-alerts.dlt";
 
+    // Declared by producer and consumer alike, so it has 3 partitions
+    // whichever starts first. Keep this in step with the backend
+    @Bean
+    NewTopic budgetAlertsTopic() {
+        return TopicBuilder.name("budget-alerts").partitions(3).replicas(1).build();
+    }
+
     @Bean
     NewTopic deadLetterTopic() {
         return TopicBuilder.name(DEAD_LETTERS).partitions(1).replicas(1).build();

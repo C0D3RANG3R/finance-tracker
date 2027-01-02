@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.kafka.core.KafkaAdmin;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.kafka.KafkaContainer;
@@ -30,6 +31,13 @@ class NotificationFlowTests {
     @Autowired KafkaContainer broker;
     @Autowired NotificationRepository notifications;
     @Autowired MockMvc mockMvc;
+    @Autowired KafkaAdmin admin;
+
+    @Test
+    void createsTheAlertTopicWithThreePartitions() {
+        assertThat(admin.describeTopics("budget-alerts").get("budget-alerts").partitions())
+                .hasSize(3);
+    }
 
     @Test
     void storesADuplicateEventOnceAndKeepsItPrivate() throws Exception {
